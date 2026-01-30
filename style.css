@@ -249,20 +249,24 @@ canvas#game {
   margin-top: 15px;
   display: block;
   font-family: '04b_30', monospace;
-  background: linear-gradient(180deg, #ff6b6b 0%, #ff2b4a 50%, #b20909 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: #ff2b4a; /* Fallback */
+  font-weight: bold;
   
-  /* Sombra y resplandor para que se vea "especial" */
-  filter: drop-shadow(0 0 5px rgba(218,40,40,0.4));
-  text-shadow:
-    -2px -2px 0 #000,
-    2px -2px 0 #000,
-    -2px 2px 0 #000,
-    2px 2px 0 #000;
-  letter-spacing: 2px;
+  /* Color rojo sólido */
+  color: #ff0000; 
+
+  /* Borde negro (Contorno) */
+  /* Creamos sombras en todas las direcciones para simular el borde */
+  text-shadow: 
+    -2px -2px 0 #000,  
+     2px -2px 0 #000,
+    -2px  2px 0 #000,
+     2px  2px 0 #000,
+     3px  3px 5px rgba(0,0,0,0.5); /* Sombra suave opcional para profundidad */
+
+  /* Eliminamos el gradiente anterior para que el borde sea visible */
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: initial;
 }
 
 /* Play again button: rectangular pixel art with heart icon */
