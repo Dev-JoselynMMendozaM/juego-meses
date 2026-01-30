@@ -6,35 +6,49 @@ html,body{
   font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
   -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
 }
+
+body{
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 canvas#game {
   display: block;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   touch-action: none;
   min-width: 320px;
   min-height: 480px;
   max-height: 100dvh;
-  
+  object-fit: contain;
   background-color: #dff6ff;
   background-image: url('./recursos/fondo.png');
   
   /* Cambios clave aquí: */
   background-repeat: no-repeat; /* Evita que la imagen se duplique */
   background-position: center bottom;
-  background-size: 100% 100%;    /* Estira la imagen al 100% del ancho y alto del canvas */
+  background-size: 100% auto;    /* Estira la imagen al 100% del ancho y alto del canvas */
   
   image-rendering: pixelated;
   will-change: transform;
 }
 /* HUD scaled using clamp so it remains legible on all viewports */
 #hud{
-  position:absolute; left:clamp(6px,2.5vw,14px); top:clamp(6px,2.5vw,14px);
+  position:absolute; max-width: calc(100vw - 120px); left:clamp(6px,2.5vw,14px); top:clamp(6px,2.5vw,14px);
   display:flex; gap:clamp(8px,2vw,14px); align-items:center;
   padding:clamp(6px,1.6vw,10px) clamp(8px,2.4vw,12px);
   border-radius:10px; background:var(--hud-bg);
   box-shadow:0 4px 12px rgba(0,0,0,0.12);
 }
-#levelLabel{ font-weight:600; font-size:clamp(12px,2.2vw,16px); color:#123; }
+#levelLabel{ 
+  font-weight:600; 
+  font-size:clamp(12px,2.2vw,16px); 
+  color:#123; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; }
 /* HUD lives: nicer pixel hearts with shadow, spacing and subtle pulse */
 #lives{
   display:flex;
@@ -137,15 +151,16 @@ canvas#game {
 
 /* Touch controls adapt size gracefully with clamp and center layout */
 #touch-controls{
-  position:fixed; left:8px; right:8px; bottom:clamp(10px,3.5vw,24px);
+  position:fixed; left:8px; right:8px; bottom:clamp(6px, 2.5vw, 16px);
   display:flex; justify-content:space-between; gap:12px;
-  pointer-events:auto; align-items:center; max-width:100%;
+  pointer-events:none; align-items:center; max-width:100%;
 }
 .ctl{
-  width:clamp(48px,12vw,76px); height:clamp(48px,12vw,76px); border-radius:12px;
+  width:clamp(44px, 11vw, 68px);
+  height:clamp(44px, 11vw, 68px); border-radius:12px;
   background:rgba(0,0,0,0.6); color:white; border:none; font-size:clamp(18px,4vw,26px);
   display:flex; align-items:center; justify-content:center; box-shadow:0 6px 12px rgba(0,0,0,0.25);
-  min-width:44px; min-height:44px;
+  min-width:44px; min-height:44px; pointer-events: auto;
 }
 #left,#right{ width:clamp(48px,12vw,76px); }
 #jump{ margin-left:auto; background:#ff7b85; }
@@ -326,12 +341,14 @@ canvas#game {
   position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
   /* match the game's sky colors for a sky-colored start screen */
   background: linear-gradient(#c7e9ff,#eaf6ff);
+  min-height: 100dvh;
   z-index:1200;
 }
 /* startBox styled to mimic ejemplo.png title screen: image background, centered controls */
 .startBox{
   width: min(880px, 94vw);
-  height: min(520px, 82vh);
+  height: auto;
+  min-height: 100dvh;
   border-radius:14px;
   overflow:hidden;
   box-shadow:0 20px 40px rgba(0,0,0,0.45);
@@ -402,7 +419,7 @@ canvas#game {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-15px); /* Sube 15 píxeles */
+    transform: translateY(-8px); /* Sube 15 píxeles */
   }
   100% {
     transform: translateY(0px);

@@ -15,27 +15,30 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 let DPR = window.devicePixelRatio || 1;
 
-function resize(){
-  // Limit DPR for consistent layout and performance on very high-density displays
+function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(320, Math.min(innerWidth, 2000)); // clamp logical pixels for stable layout
-  const h = Math.max(480, Math.min(innerHeight, 2000));
+  
+  // Eliminamos los límites rígidos de 320/480 para que fluya con el CSS
+  const w = window.innerWidth;
+  const h = window.innerHeight;
 
-  // Use CSS viewport units for responsive sizing, but keep backing buffer at DPR for crispness
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
   canvas.width = Math.floor(w * DPR);
   canvas.height = Math.floor(h * DPR);
 
-  // Reset transform to handle DPR changes
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-  // Recreate clouds and re-layout levels so platform positions use updated canvas height
-  try { initClouds(); } catch(e){}
+  
+  // RE-ESCALADO DE PERSONAJE PARA MÓVIL
+  // Si la pantalla es angosta, reducimos el tamaño visual del jugador
+  if(w < 500) {
+     player.w = 60; // Antes 96
+     player.h = 80; // Antes 130
+  } else {
+     player.w = 96;
+     player.h = 130;
+  }
 }
-addEventListener('resize', resize);
-addEventListener('orientationchange', resize);
-resize();
 
 // indicate start-screen is active so HUD elements can be hidden via CSS
 document.body.classList.add('starting');
