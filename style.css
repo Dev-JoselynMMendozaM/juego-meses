@@ -1,0 +1,629 @@
+:root{
+  --hud-bg: rgba(255,255,255,0.85);
+}
+html,body{
+  height:100%; margin:0; background:linear-gradient(#c7e9ff,#eaf6ff);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+}
+canvas#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+  min-width: 320px;
+  min-height: 480px;
+  max-height: 100dvh;
+  
+  background-color: #dff6ff;
+  background-image: url('./recursos/fondo.png');
+  
+  /* Cambios clave aquí: */
+  background-repeat: no-repeat; /* Evita que la imagen se duplique */
+  background-position: center bottom;
+  background-size: 100% 100%;    /* Estira la imagen al 100% del ancho y alto del canvas */
+  
+  image-rendering: pixelated;
+  will-change: transform;
+}
+/* HUD scaled using clamp so it remains legible on all viewports */
+#hud{
+  position:absolute; left:clamp(6px,2.5vw,14px); top:clamp(6px,2.5vw,14px);
+  display:flex; gap:clamp(8px,2vw,14px); align-items:center;
+  padding:clamp(6px,1.6vw,10px) clamp(8px,2.4vw,12px);
+  border-radius:10px; background:var(--hud-bg);
+  box-shadow:0 4px 12px rgba(0,0,0,0.12);
+}
+#levelLabel{ font-weight:600; font-size:clamp(12px,2.2vw,16px); color:#123; }
+/* HUD lives: nicer pixel hearts with shadow, spacing and subtle pulse */
+#lives{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px;
+}
+
+/* Hearts counter in HUD: icon + numeric badge with subtle pop */
+/* Hearts HUD separated from main HUD and anchored to top-right */
+#heartsHUD{
+  position: absolute;
+  right: clamp(6px,2.5vw,14px);
+  top: clamp(6px,2.5vw,14px);
+  z-index: 1300;
+  pointer-events: none; /* HUD is informational */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hearts counter styling (now inside its own HUD) */
+#heartsCounter{
+  pointer-events: auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 8px;
+  background: linear-gradient(180deg,#fff8f9,#fff3f5);
+  border-radius:10px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  min-width:64px;
+  justify-content:center;
+}
+#heartsCounter img{
+  width: clamp(20px,4.2vw,28px);
+  height: clamp(20px,4.2vw,28px);
+  image-rendering: pixelated;
+  transform-origin:center;
+  filter: drop-shadow(0 4px 8px rgba(218,40,40,0.12));
+}
+.heartNumber{
+  font-family: '04b_30', 'Courier New', monospace;
+  font-weight:700;
+  font-size: clamp(13px,2.6vw,16px);
+  color:#c32b4b;
+  padding:2px 8px;
+  background: linear-gradient(180deg,#fff,#ffdfe6);
+  border-radius:8px;
+  border:2px solid rgba(195,43,75,0.08);
+  box-shadow: 0 4px 10px rgba(195,43,75,0.08);
+  display:inline-block;
+  min-width:28px;
+  text-align:center;
+}
+
+/* small pulse animation when the HUD updates */
+@keyframes heartPop {
+  0%{ transform: scale(1); }
+  40%{ transform: scale(1.12); }
+  100%{ transform: scale(1); }
+}
+.heartNumber.pop {
+  animation: heartPop 520ms cubic-bezier(.2,.9,.3,1);
+}
+#lives img, .lifeHeart {
+  width: clamp(20px,4.2vw,30px);
+  height: clamp(20px,4.2vw,30px);
+  image-rendering: pixelated;
+  display:inline-block;
+  vertical-align:middle;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.18);
+  border-radius:4px;
+  transform-origin:center;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  will-change: transform;
+}
+/* little pop when lives change or on hover (desktop) */
+#lives img:hover, .lifeHeart:hover{ transform: translateY(-3px) scale(1.06); box-shadow:0 10px 18px rgba(0,0,0,0.22); }
+
+/* subtle heartbeat pulse animation to draw attention */
+@keyframes heartPulse {
+  0%{ transform: scale(1); }
+  40%{ transform: scale(1.06); }
+  100%{ transform: scale(1); }
+}
+.lifeHeart.pulse {
+  animation: heartPulse 900ms ease-in-out 1;
+}
+
+/* accessible hidden text for screen readers (if we use spans inside) */
+.sr-only {
+  position: absolute !important;
+  height: 1px; width: 1px;
+  overflow: hidden;
+  clip: rect(1px,1px,1px,1px);
+  white-space: nowrap;
+}
+
+/* Touch controls adapt size gracefully with clamp and center layout */
+#touch-controls{
+  position:fixed; left:8px; right:8px; bottom:clamp(10px,3.5vw,24px);
+  display:flex; justify-content:space-between; gap:12px;
+  pointer-events:auto; align-items:center; max-width:100%;
+}
+.ctl{
+  width:clamp(48px,12vw,76px); height:clamp(48px,12vw,76px); border-radius:12px;
+  background:rgba(0,0,0,0.6); color:white; border:none; font-size:clamp(18px,4vw,26px);
+  display:flex; align-items:center; justify-content:center; box-shadow:0 6px 12px rgba(0,0,0,0.25);
+  min-width:44px; min-height:44px;
+}
+#left,#right{ width:clamp(48px,12vw,76px); }
+#jump{ margin-left:auto; background:#ff7b85; }
+@media(min-width:900px){
+  /* hide touch controls on desktop larger than tablet */
+  #touch-controls{ display:none; }
+}
+/* Pantalla de Victoria - Contenedor Principal */
+.victoryScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75); /* Oscurecido para resaltar el pergamino */
+  z-index: 1200;
+  padding: 10px;
+  image-rendering: pixelated;
+}
+
+/* Envoltorio responsivo */
+.victoryScrollWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: 95vw;
+  max-width: 760px;
+  max-height: 95vh;
+}
+
+/* Estructura del Pergamino (Asas + Cuerpo) */
+.scroll {
+  display: flex;
+  align-items: center;
+  gap: 0px; 
+  width: 100%;
+  justify-content: center;
+}
+
+/* Asas de madera con degradado de la versión anterior */
+.scrollHandles {
+  width: clamp(30px, 8vw, 48px);
+  height: clamp(80px, 22vw, 120px);
+  background: linear-gradient(180deg, #5a371f, #3b2314);
+  border: 4px solid #2e160a;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35), inset 0 4px 0 #000;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.scrollHandles.left { border-radius: 6px 0 0 6px; }
+.scrollHandles.right { border-radius: 0 6px 6px 0; }
+
+/* Cuerpo del pergamino (Crema cálido) */
+.scrollBody {
+  background: #f4d0a5;
+  border: 6px solid #5a2f12;
+  padding: clamp(15px, 4vw, 25px) clamp(20px, 6vw, 40px);
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 4px rgba(210, 105, 30, 0.6), 8px 8px 0 rgba(0,0,0,0.2);
+  image-rendering: pixelated;
+  overflow-y: auto;
+}
+
+.scrollText {
+  text-align: center;
+  font-family: '04b_30', 'Public Pixel', monospace;
+  line-height: 1.3;
+}
+
+/* Título con relleno BLANCO y borde negro reforzado */
+.scrollText .title {
+  font-size: clamp(20px, 6vw, 32px);
+  color: #ffffff; /* Interior Blanco */
+  margin-bottom: 12px;
+  text-shadow:
+    -3px -3px 0 #000, 3px -3px 0 #000,
+    -3px 3px 0 #000, 3px 3px 0 #000,
+    3px 0 0 #000, -3px 0 0 #000,
+    0 3px 0 #000, 0 -3px 0 #000;
+  letter-spacing: 1px;
+}
+
+/* Mensaje principal */
+.scrollText .message {
+  font-size: clamp(14px, 3.8vw, 18px);
+  color: #5d2906; /* Marrón oscuro para mejor lectura sobre crema */
+  max-width: 100%;
+  margin: 10px 0;
+  white-space: normal;
+  word-wrap: break-word;
+  font-family: 'Courier New', monospace; /* Fuente más legible para el cuerpo */
+  font-weight: bold;
+}
+
+/* "TE AMO" con el degradado y brillo de la versión "Beautiful" */
+.scrollText .te-amo {
+  font-size: clamp(24px, 8vw, 48px);
+  margin-top: 15px;
+  display: block;
+  font-family: '04b_30', monospace;
+  background: linear-gradient(180deg, #ff6b6b 0%, #ff2b4a 50%, #b20909 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #ff2b4a; /* Fallback */
+  
+  /* Sombra y resplandor para que se vea "especial" */
+  filter: drop-shadow(0 0 5px rgba(218,40,40,0.4));
+  text-shadow:
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    2px 2px 0 #000;
+  letter-spacing: 2px;
+}
+
+/* Play again button: rectangular pixel art with heart icon */
+.playAgainWrap{
+  margin-top:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+
+/* pixel-art button */
+.playAgainBtn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 18px;
+  background:#fdeedd; /* light cream fill */
+  border:6px solid #5a371f; /* thick brown border */
+  color:#5a371f;
+  font-family: '04b_30', 'Courier New', monospace;
+  font-size:16px;
+  cursor:pointer;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.25);
+  image-rendering: pixelated;
+  user-select:none;
+  -webkit-user-select:none;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+}
+
+/* small red pixel heart to the left inside the button */
+.playHeart{
+  width:20px;
+  height:20px;
+  display:inline-block;
+  background: linear-gradient(180deg,#e21313,#b20909);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.12) inset;
+  clip-path: polygon(50% 80%, 80% 40%, 65% 20%, 50% 34%, 35% 20%, 20% 40%);
+  image-rendering: pixelated;
+}
+
+/* hover/active effects keep pixel feel */
+.playAgainBtn:hover{ transform: translateY(-2px); }
+.playAgainBtn:active{ transform: translateY(2px); box-shadow: 4px 4px 0 rgba(0,0,0,0.22); }
+
+/* responsive tweaks */
+@media(max-width:520px){
+  .victoryText{ font-size:14px; }
+  .victoryBig{ font-size:22px; }
+  .victoryParchment{ padding:18px 22px; }
+  .playAgainBtn{ padding:8px 12px; font-size:14px; }
+}
+
+/* Start screen styles */
+.startScreen{
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+  /* match the game's sky colors for a sky-colored start screen */
+  background: linear-gradient(#c7e9ff,#eaf6ff);
+  z-index:1200;
+}
+/* startBox styled to mimic ejemplo.png title screen: image background, centered controls */
+.startBox{
+  width: min(880px, 94vw);
+  height: min(520px, 82vh);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 20px 40px rgba(0,0,0,0.45);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background-color: #1cb3e7;
+  position:relative;
+}
+
+/* Load requested pixel fonts (falling back to system if unavailable) */
+@import url('https://fonts.cdnfonts.com/css/04b-30');
+@import url('https://fonts.cdnfonts.com/css/public-pixel');
+
+/* titleArt replaced with typographic title area */
+.titleArt{
+  width:100%;
+  flex: 1 1 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:14px 20px;
+  box-sizing:border-box;
+  /* keep transparent-ish so background shows through */
+  background: linear-gradient(transparent, rgba(255,255,255,0.02));
+}
+
+/* Main title: two-row layout with vintage pixel font (04b_30) */
+.titleMain {
+  margin: 0 auto;
+  line-height: 1.02;
+  text-align: center;
+  font-family: '04b_30', 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 72px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+
+  /* Colores extraídos de la imagen YOU WIN! */
+  background: linear-gradient(180deg, #FFD34E 0%, #F2994A 50%, #B3510C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  /* Borde estilo pixel art grueso */
+  filter: drop-shadow(3px 0 0 #000) 
+          drop-shadow(-3px 0 0 #000) 
+          drop-shadow(0 3px 0 #000) 
+          drop-shadow(0 -3px 0 #000);
+
+  /* Renderizado nítido para que no se vea borroso */
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+
+  /* Aplicamos la animación */
+  animation: float 3s ease-in-out infinite;
+  
+  max-width: 90%;
+  word-break: break-word;
+}
+
+/* Definición del movimiento de flotado */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-15px); /* Sube 15 píxeles */
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.titleAccent {
+  display: block;
+}
+/* Subtitle (smaller, white, pixel font Public Pixel) */
+.subtitle{
+  margin:0;
+  font-family: 'Public Pixel', '04b_30', monospace;
+  font-size:18px;
+  color:#fff;
+  text-align:center;
+  letter-spacing:1.2px;
+  /* Aplicamos la animación */
+  animation: float 3s ease-in-out infinite;
+  /* outline on subtitle as well */
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000;
+}
+
+/* scale down on small screens to keep within startBox without scrolling */
+@media(max-width:420px){
+  .titleMain{ font-size:46px; }
+  .subtitle{ font-size:14px; }
+}
+
+/* lower control area */
+.startControls{
+  width:100%;
+  padding:8px 12px; /* tightened padding to bring avatar closer to START */
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px; /* tighten vertical gap */
+  background: linear-gradient(180deg, rgba(28, 179, 231, 0.4) 0%, rgba(255, 255, 255, 0.98) 100%);
+}
+
+.startBtn.large {
+  /* Fondo verde con gradiente sutil */
+  background: linear-gradient(180deg, #5EE050 0%, #3DA134 100%);
+  
+  /* Color del texto y fuente */
+  color: #000;
+  font-family: '04b_30', 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+
+  /* Estructura del botón Pixel Art */
+  padding: 10px 30px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  
+  /* Borde negro sólido estilo 8-bit */
+  box-shadow: 
+    0 4px 0 #000, 
+    0 -4px 0 #000, 
+    4px 0 0 #000, 
+    -4px 0 0 #000,
+    inset 4px 4px 0 rgba(255,255,255,0.8),
+    inset -4px -4px 0 rgba(0,0,0,0.2);
+
+  border-radius: 0; 
+  image-rendering: pixelated;
+  
+  /* Transición suave para el crecimiento */
+  transition: transform 0.2s ease-in-out;
+}
+
+/* avatar image placed between title/subtitle and start controls */
+/* Start avatar: fix invalid filter property and make it scale responsively */
+.startAvatar{
+  width: clamp(160px, 34vw, 320px);
+  height: auto;
+  max-width: 64%;
+  margin: 8px 0 6px 0;
+  border-radius: 10px;
+  filter: drop-shadow(0 14px 30px rgba(0,0,0,0.32));
+  image-rendering: pixelated;
+  animation: float 3s ease-in-out infinite;
+  object-fit: contain;
+}
+
+/* Efecto al pasar el cursor (Hover) */
+.startBtn.large:hover {
+  transform: scale(1.1); /* Crece un 10% */
+}
+
+/* Efecto al presionar (Active) */
+.startBtn.large:active {
+  /* Se combina el crecimiento del hover con el hundimiento del clic */
+  transform: scale(1.05) translateY(4px);
+  box-shadow: 
+    0 0 0 #000,
+    4px 0 0 #000, 
+    -4px 0 0 #000,
+    inset 4px 4px 0 rgba(255,255,255,0.8);
+}
+
+/* smaller options buttons */
+.smallOptions{
+  display:flex;
+  gap:12px;
+  margin-top:6px;
+}
+.smallBtn{
+  background:transparent;
+  border:none;
+  color:#1b5a8a;
+  font-weight:700;
+  padding:6px 10px;
+  font-size:13px;
+  opacity:0.95;
+}
+
+/* Make the startBox occupy the full viewport on small/mobile screens and keep content centered */
+@media (max-width: 899px) {
+  .startBox{
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background-color: #1cb3e7; /* keep visual identity */
+    gap: 8px;
+    box-sizing: border-box;
+  }
+
+  /* Ensure title and avatar are centered and stacked neatly on small screens */
+  .titleArt {
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* center horizontally */
+    justify-content: center; /* center vertically inside area */
+    gap: 6px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  /* Slightly reduce padding so everything fits without scrolling on short screens */
+  .scrollBody { padding: clamp(12px, 4vw, 18px) clamp(14px, 6vw, 20px); }
+
+  /* Make avatar and title larger on mobile so image and name feel more prominent */
+  .startAvatar{
+    width: clamp(160px, 40vw, 320px);
+    max-width: 88%;
+    margin: 6px auto 8px auto; /* center with auto margins */
+    border-radius: 8px;
+    display: block;
+  }
+
+  .titleMain {
+    font-size: clamp(40px, 12.5vw, 72px);
+    line-height: 1;
+    text-align: center;
+    margin: 6px 0;
+    width: 100%;
+  }
+
+  .subtitle {
+    font-size: clamp(12px, 3.5vw, 16px);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .startControls {
+    width: 100%;
+    padding: 8px 12px;
+    align-items: center;
+  }
+
+  /* Slightly reduce the START button size on mobile so it doesn't overpower the larger avatar/title */
+  .startBtn.large {
+    width: min(360px, 82%);
+    padding: 10px 16px;
+    font-size: 18px;
+  }
+}
+
+/* On larger screens (desktop / laptop) make the start screen occupy the full viewport:
+   expand the startBox to full width/height, remove rounded corners and heavy shadow,
+   and center content comfortably for a full-screen intro experience. */
+@media(min-width:900px){
+  .startBox{
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background-color: #1cb3e7; /* keep visual identity */
+  }
+
+  /* Slightly increase avatar and title scale to use the larger canvas */
+  .startAvatar{
+    width: clamp(220px, 28vw, 420px);
+    max-width: none;
+    margin: 12px 0 10px 0;
+  }
+
+  .titleMain{
+    font-size: clamp(56px, 8.5vw, 120px);
+    line-height: 1;
+  }
+
+  .startControls{
+    padding: 12px 20px;
+  }
+}

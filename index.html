@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>9 Meses - Juego</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Mobile touch controls -->
+<div id="touch-controls">
+  <button id="left" class="ctl">◀</button>
+  <button id="right" class="ctl">▶</button>
+  <button id="jump" class="ctl">⤴</button>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="levelLabel">animo mi príncipe hermoso</div>
+  <div id="lives"></div>
+</div>
+
+<!-- Hearts HUD (separated from lives) -->
+<div id="heartsHUD" aria-live="polite" title="Corazones recogidos">
+  <div id="heartsCounter"></div>
+</div>
+
+<!-- Quick debug button to open the victory message
+<button id="forceWinBtn" style="position:fixed; top:8px; right:8px; z-index:1500; padding:8px 10px; border-radius:8px; background:#ffd36b; border:2px solid #8b4513; font-weight:700;">
+  Ir a victoria
+</button> --> 
+
+<!-- Images from project assets (read-only) -->
+<!-- Start screen (inspired by /ejemplo.png title screen) -->
+<div id="startScreen" class="startScreen">
+  <div class="startBox">
+    <!-- background image shows title art; extra controls below like the example -->
+    <div class="titleArt" role="img" aria-label="Renecito's Journey title">
+      <h1 class="titleMain">RENECITO'S<br><span class="titleAccent">JOURNEY</span></h1>
+      <p class="subtitle">9 months of love</p>
+      <img id="pers2" src="./recursos/PERS2.png" class="startAvatar" alt="person waving">
+    </div>
+    <div class="startControls">
+      <button id="startBtn" class="startBtn large">START</button>
+      <div class="smallOptions">
+       <!--<button id="optionsBtn" class="smallBtn">OPTIONS</button>
+        <button id="creditsBtn" class="smallBtn">CREDITS</button>
+      </div> -->
+    </div>
+  </div>
+</div>
+<!-- Using provided asset paths -->
+<img id="img_avatar" src="./recursos/personaje.png" style="display:none">
+<img id="img_cockroach" src="./recursos/enemigo.png" style="display:none">
+<img id="img_heart" src="./recursos/corazon.png" style="display:none">
+<img id="img_coffee" src="./recursos/coffee.png" style="display:none">
+<img id="img_lips" src="./recursos/beso.png" style="display:none">
+<img id="img_star" src="./recursos/estrella.png" style="display:none">
+
+<script type="importmap">
+{
+  "imports": {}
+}
+</script>
+<script src="main.js"></script>
+</body>
+</html>
